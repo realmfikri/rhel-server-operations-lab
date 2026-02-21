@@ -1,0 +1,12 @@
+---
+- name: Red Hat-style server operations lab
+  hosts: redhat_lab
+  become: true
+  roles:
+    - { role: base, tags: ["base"] }
+    - { role: podman, tags: ["podman"] }
+    - { role: postgres, tags: ["postgres"] }
+    - { role: api, tags: ["api"] }
+    - { role: reverse_proxy, tags: ["nginx", "reverse_proxy"] }
+    - { role: monitoring, tags: ["monitoring"] }
+    - { role: reporting, tags: ["reporting"] }

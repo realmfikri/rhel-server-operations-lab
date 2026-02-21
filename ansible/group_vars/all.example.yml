@@ -1,0 +1,21 @@
+---
+# Salin ke all.yml lalu sesuaikan nilai real untuk lab Anda
+timezone: "Asia/Jakarta"
+ops_user: "opsadmin"
+
+ssh_hardening_disable_password_auth: false
+ssh_hardening_disable_root_login: false
+
+redhatlab_base_dir: "/opt/redhat-lab"
+
+postgres_image: "docker.io/library/postgres:16-alpine"
+api_image: "localhost/redhatlab-api:0.1.0"
+nginx_image: "docker.io/library/nginx:1.27-alpine"
+
+postgres_db: "redhatlab"
+postgres_user: "redhatlab"
+postgres_password: "REPLACE_ME"
+
+api_port: 8080
+nginx_port: 80
+open_api_port_firewall: true

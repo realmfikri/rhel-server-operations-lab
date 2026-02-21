@@ -1,0 +1,29 @@
+---
+- name: Render Nginx reverse proxy config
+  ansible.builtin.template:
+    src: default.conf.j2
+    dest: "{{ redhatlab_base_dir }}/nginx/conf/default.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart nginx service
+  tags: ["nginx", "reverse_proxy"]
+
+- name: Render Nginx systemd unit
+  ansible.builtin.template:
+    src: redhatlab-nginx.service.j2
+    dest: /etc/systemd/system/redhatlab-nginx.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - systemd daemon reload
+    - restart nginx service
+  tags: ["nginx", "reverse_proxy"]
+
+- name: Enable and start Nginx service
+  ansible.builtin.systemd:
+    name: redhatlab-nginx
+    enabled: true
+    state: started
+  tags: ["nginx", "reverse_proxy"]

@@ -1,0 +1,12 @@
+---
+podman_directories:
+  - "{{ redhatlab_base_dir }}"
+  - "{{ redhatlab_base_dir }}/postgres"
+  - "{{ redhatlab_base_dir }}/postgres/data"
+  - "{{ redhatlab_base_dir }}/postgres/env"
+  - "{{ redhatlab_base_dir }}/api"
+  - "{{ redhatlab_base_dir }}/api/env"
+  - "{{ redhatlab_base_dir }}/nginx"
+  - "{{ redhatlab_base_dir }}/nginx/conf"
+  - "{{ redhatlab_base_dir }}/scripts"
+  - "{{ redhatlab_base_dir }}/reports"

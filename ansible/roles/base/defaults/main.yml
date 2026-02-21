@@ -1,0 +1,11 @@
+---
+base_packages:
+  - vim
+  - curl
+  - jq
+  - git
+  - firewalld
+  - chrony
+  - podman
+  - python3
+  - python3-pip

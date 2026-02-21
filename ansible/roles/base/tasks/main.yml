@@ -1,0 +1,93 @@
+---
+- name: Install baseline packages via dnf
+  # Menyediakan tool operasional standar ala server enterprise
+  ansible.builtin.dnf:
+    name: "{{ base_packages }}"
+    state: present
+  tags: ["base"]
+
+- name: Set server timezone
+  # Menyamakan timestamp log untuk troubleshooting dan reporting
+  community.general.timezone:
+    name: "{{ timezone }}"
+  tags: ["base"]
+
+- name: Ensure chronyd is enabled and running
+  # Sinkronisasi waktu penting untuk audit trail dan korelasi event
+  ansible.builtin.systemd:
+    name: chronyd
+    enabled: true
+    state: started
+  tags: ["base"]
+
+- name: Ensure firewalld is enabled and running
+  ansible.builtin.systemd:
+    name: firewalld
+    enabled: true
+    state: started
+  tags: ["base"]
+
+- name: Create operations user
+  # User operasional terpisah dari root untuk praktik least privilege
+  ansible.builtin.user:
+    name: "{{ ops_user }}"
+    shell: /bin/bash
+    create_home: true
+    state: present
+  tags: ["base"]
+
+- name: Configure SSH PasswordAuthentication (optional hardening)
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PasswordAuthentication\s+'
+    line: "PasswordAuthentication {{ 'no' if ssh_hardening_disable_password_auth else 'yes' }}"
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: restart sshd
+  tags: ["base"]
+
+- name: Configure SSH PermitRootLogin (optional hardening)
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PermitRootLogin\s+'
+    line: "PermitRootLogin {{ 'no' if ssh_hardening_disable_root_login else 'yes' }}"
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: restart sshd
+  tags: ["base"]
+
+- name: Allow SSH port 22/tcp
+  ansible.posix.firewalld:
+    port: 22/tcp
+    permanent: true
+    immediate: true
+    state: enabled
+    zone: public
+  tags: ["base"]
+
+- name: Allow HTTP port 80/tcp
+  ansible.posix.firewalld:
+    port: 80/tcp
+    permanent: true
+    immediate: true
+    state: enabled
+    zone: public
+  tags: ["base"]
+
+- name: Optionally allow API direct test port 8080/tcp
+  ansible.posix.firewalld:
+    port: 8080/tcp
+    permanent: true
+    immediate: true
+    state: enabled
+    zone: public
+  when: open_api_port_firewall | bool
+  tags: ["base"]
+
+- name: Ensure DB port 5432/tcp is not open externally
+  # Sesuai prinsip minimisasi exposure: DB hanya untuk akses internal host
+  ansible.posix.firewalld:
+    port: 5432/tcp
+    permanent: true
+    immediate: true
+    state: disabled
+    zone: public
+  tags: ["base"]

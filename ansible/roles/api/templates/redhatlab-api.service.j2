@@ -1,0 +1,19 @@
+[Unit]
+Description=RedHat Lab API container
+After=network-online.target redhatlab-postgres.service
+Wants=network-online.target
+Requires=redhatlab-postgres.service
+
+[Service]
+Restart=always
+RestartSec=5
+ExecStartPre=-/usr/bin/podman rm -f redhatlab-api
+ExecStart=/usr/bin/podman run --name redhatlab-api \
+  --env-file {{ redhatlab_base_dir }}/api/env/api.env \
+  -p 0.0.0.0:{{ api_port }}:8080 \
+  {{ api_image }}
+ExecStop=/usr/bin/podman stop -t 10 redhatlab-api
+ExecStopPost=-/usr/bin/podman rm -f redhatlab-api
+
+[Install]
+WantedBy=multi-user.target

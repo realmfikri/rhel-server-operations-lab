@@ -1,0 +1,6 @@
+---
+monitoring_scripts:
+  - health_check.sh
+  - smoke_test.sh
+  - pre_maintenance_check.sh
+  - post_maintenance_check.sh

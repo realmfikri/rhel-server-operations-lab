@@ -1,0 +1,3 @@
+---
+reporting_scripts:
+  - generate_monthly_report.sh

@@ -1,0 +1,9 @@
+---
+- name: systemd daemon reload
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: restart nginx service
+  ansible.builtin.systemd:
+    name: "{{ nginx_service_name }}"
+    state: restarted

@@ -1,0 +1,22 @@
+---
+timezone: "Asia/Jakarta"
+ops_user: "opsadmin"
+
+ssh_hardening_disable_password_auth: false
+ssh_hardening_disable_root_login: false
+
+redhatlab_base_dir: "/opt/redhat-lab"
+
+postgres_image: "docker.io/library/postgres:16-alpine"
+api_image: "localhost/redhatlab-api:0.1.0"
+nginx_image: "docker.io/library/nginx:1.27-alpine"
+
+postgres_db: "redhatlab"
+postgres_user: "redhatlab"
+postgres_password: "CHANGE_ME_STRONG_PASSWORD"
+
+api_port: 8080
+nginx_port: 80
+
+# Opsional: aktifkan jika ingin membuka direct API test dari jaringan
+open_api_port_firewall: true

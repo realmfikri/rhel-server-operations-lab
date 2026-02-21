@@ -1,0 +1,19 @@
+[Unit]
+Description=RedHat Lab PostgreSQL container
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=5
+ExecStartPre=-/usr/bin/podman rm -f redhatlab-postgres
+ExecStart=/usr/bin/podman run --name redhatlab-postgres \
+  --env-file {{ redhatlab_base_dir }}/postgres/env/postgres.env \
+  -v {{ redhatlab_base_dir }}/postgres/data:/var/lib/postgresql/data:Z \
+  -p 127.0.0.1:5432:5432 \
+  {{ postgres_image }}
+ExecStop=/usr/bin/podman stop -t 10 redhatlab-postgres
+ExecStopPost=-/usr/bin/podman rm -f redhatlab-postgres
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+---
+- name: Ensure base directories for lab exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ podman_directories }}"
+  tags: ["podman"]
+
+- name: Pull required container images
+  containers.podman.podman_image:
+    name: "{{ item }}"
+  loop:
+    - "{{ postgres_image }}"
+    - "{{ api_image }}"
+    - "{{ nginx_image }}"
+  tags: ["podman"]

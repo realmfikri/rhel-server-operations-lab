@@ -1,0 +1,19 @@
+[Unit]
+Description=RedHat Lab Nginx reverse proxy container
+After=network-online.target redhatlab-api.service
+Wants=network-online.target
+Requires=redhatlab-api.service
+
+[Service]
+Restart=always
+RestartSec=5
+ExecStartPre=-/usr/bin/podman rm -f redhatlab-nginx
+ExecStart=/usr/bin/podman run --name redhatlab-nginx \
+  -v {{ redhatlab_base_dir }}/nginx/conf/default.conf:/etc/nginx/conf.d/default.conf:Z,ro \
+  -p 0.0.0.0:{{ nginx_port }}:80 \
+  {{ nginx_image }}
+ExecStop=/usr/bin/podman stop -t 10 redhatlab-nginx
+ExecStopPost=-/usr/bin/podman rm -f redhatlab-nginx
+
+[Install]
+WantedBy=multi-user.target

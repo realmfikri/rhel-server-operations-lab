@@ -1,0 +1,29 @@
+---
+- name: Render postgres environment file
+  ansible.builtin.template:
+    src: postgres.env.j2
+    dest: "{{ redhatlab_base_dir }}/postgres/env/postgres.env"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: restart postgres service
+  tags: ["postgres"]
+
+- name: Render postgres systemd unit
+  ansible.builtin.template:
+    src: redhatlab-postgres.service.j2
+    dest: /etc/systemd/system/redhatlab-postgres.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - systemd daemon reload
+    - restart postgres service
+  tags: ["postgres"]
+
+- name: Enable and start postgres service
+  ansible.builtin.systemd:
+    name: redhatlab-postgres
+    enabled: true
+    state: started
+  tags: ["postgres"]

@@ -1,0 +1,19 @@
+---
+- name: Ensure reports directory exists
+  ansible.builtin.file:
+    path: "{{ redhatlab_base_dir }}/reports"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  tags: ["reporting"]
+
+- name: Deploy reporting scripts
+  ansible.builtin.copy:
+    src: "../scripts/{{ item }}"
+    dest: "{{ redhatlab_base_dir }}/scripts/{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ reporting_scripts }}"
+  tags: ["reporting"]

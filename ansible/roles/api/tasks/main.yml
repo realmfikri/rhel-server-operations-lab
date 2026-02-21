@@ -1,0 +1,29 @@
+---
+- name: Render API environment file
+  ansible.builtin.template:
+    src: api.env.j2
+    dest: "{{ redhatlab_base_dir }}/api/env/api.env"
+    owner: root
+    group: root
+    mode: "0600"
+  notify: restart api service
+  tags: ["api"]
+
+- name: Render API systemd unit
+  ansible.builtin.template:
+    src: redhatlab-api.service.j2
+    dest: /etc/systemd/system/redhatlab-api.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - systemd daemon reload
+    - restart api service
+  tags: ["api"]
+
+- name: Enable and start API service
+  ansible.builtin.systemd:
+    name: redhatlab-api
+    enabled: true
+    state: started
+  tags: ["api"]

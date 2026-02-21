@@ -1,0 +1,9 @@
+---
+- name: systemd daemon reload
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: restart postgres service
+  ansible.builtin.systemd:
+    name: "{{ postgres_service_name }}"
+    state: restarted
